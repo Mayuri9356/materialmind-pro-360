@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MaterialMind Pro 360 | Enterprise Material Management Platform</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#0f2a4d; --teal:#0d9c8f; --teal-2:#0bb3a4;
+  --ink:#0b1f3a; --slate:#5b6b82; --line:#e3e8ef; --bg:#f4f7fa; --white:#ffffff;
+  --amber:#e2a83a; --red:#d3504a; --green:#2fa66a;
+  --r-sm:8px; --r-md:14px; --r-lg:20px;
+  --shadow:0 4px 24px rgba(11,31,58,.08);
+  --shadow-lg:0 16px 48px rgba(11,31,58,.16);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);}
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-thumb{background:#c6d2e0;border-radius:8px;}
+button{font-family:inherit;cursor:pointer;}
+a{text-decoration:none;color:inherit;}
+
+/* ============ LOGIN ============ */
+#loginScreen{
+  position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--navy) 0%,#13335c 45%,var(--teal) 130%);
+  overflow:auto;padding:24px;
+}
+.login-card{
+  display:flex;width:min(920px,100%);background:rgba(255,255,255,.97);border-radius:var(--r-lg);
+  overflow:hidden;box-shadow:var(--shadow-lg);min-height:520px;
+}
+.login-art{
+  flex:1;background:linear-gradient(160deg,var(--navy),#163b6b);color:#fff;padding:40px;
+  display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;
+}
+.login-art::after{content:"";position:absolute;width:340px;height:340px;border-radius:50%;
+  background:radial-gradient(circle,rgba(13,179,164,.45),transparent 70%);right:-120px;bottom:-120px;}
+.login-art .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;z-index:1}
+.login-art .brand .dot{width:10px;height:10px;border-radius:3px;background:var(--teal-2);display:inline-block;}
+.login-art .tagline{z-index:1}
+.login-art .tagline h2{font-size:28px;line-height:1.3;margin:0 0 10px;font-weight:600;}
+.login-art .tagline p{opacity:.8;font-size:14px;margin:0;}
+.login-art .stat-row{display:flex;gap:18px;z-index:1;flex-wrap:wrap}
+.login-art .stat-row div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);
+  border-radius:var(--r-sm);padding:10px 14px;font-size:12px;}
+.login-art .stat-row b{display:block;font-size:18px;}
+.login-form{flex:1;padding:48px 44px;display:flex;flex-direction:column;justify-content:center;}
+.login-form h1{margin:0 0 4px;font-size:24px;}
+.login-form p.sub{margin:0 0 28px;color:var(--slate);font-size:13px;}
+.field{margin-bottom:16px;}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--slate);margin-bottom:6px;letter-spacing:.02em;}
+.field input{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:var(--r-sm);font-size:14px;outline:none;transition:.15s;}
+.field input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,156,143,.12);}
+.login-row{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--slate);margin-bottom:22px;}
+.login-row label{display:flex;align-items:center;gap:6px;}
+.btn-primary{background:linear-gradient(135deg,var(--teal),var(--teal-2));color:#fff;border:none;border-radius:var(--r-sm);
+  padding:13px;font-size:14.5px;font-weight:600;width:100%;box-shadow:0 8px 20px rgba(13,156,143,.3);transition:.15s;}
+.btn-primary:hover{filter:brightness(1.06);}
+.login-foot{margin-top:18px;font-size:12px;color:var(--slate);text-align:center;}
+.demo-hint{margin-top:16px;background:#f0f7f6;border:1px dashed #b9ded8;border-radius:var(--r-sm);padding:10px 12px;font-size:11.5px;color:#1c6b62;}
+
+/* ============ APP SHELL ============ */
+#app{display:none;height:100vh;width:100vw;overflow:hidden;}
+.shell{display:flex;height:100%;width:100%;}
+
+.sidebar{
+  width:248px;background:linear-gradient(180deg,var(--navy),#102f57);color:#fff;flex-shrink:0;
+  display:flex;flex-direction:column;transition:.25s;z-index:50;
+}
+.sidebar .logo{display:flex;align-items:center;gap:10px;padding:20px 18px;font-weight:700;font-size:17px;border-bottom:1px solid rgba(255,255,255,.08);}
+.sidebar .logo .dot{width:9px;height:9px;border-radius:3px;background:var(--teal-2);}
+.nav-scroll{flex:1;overflow-y:auto;padding:10px 10px 16px;}
+.nav-group-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:#90a4c2;padding:14px 12px 6px;}
+.nav-item{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:#cfd9ea;font-size:13.5px;
+  cursor:pointer;margin-bottom:2px;transition:.15s;position:relative;}
+.nav-item:hover{background:rgba(255,255,255,.07);color:#fff;}
+.nav-item.active{background:rgba(13,179,164,.18);color:#fff;}
+.nav-item.active::before{content:"";position:absolute;left:-10px;top:8px;bottom:8px;width:3px;background:var(--teal-2);border-radius:2px;}
+.nav-item .ic{width:18px;text-align:center;font-size:15px;}
+.nav-item .badge{margin-left:auto;background:var(--red);color:#fff;font-size:10px;border-radius:20px;padding:1px 6px;font-weight:700;}
+.sidebar-foot{padding:14px;border-top:1px solid rgba(255,255,255,.08);font-size:11px;color:#8fa0bd;}
+
+.main{flex:1;display:flex;flex-direction:column;min-width:0;height:100%;}
+.topbar{height:62px;flex-shrink:0;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;
+  padding:0 22px;gap:16px;}
+.menu-toggle{display:none;background:none;border:none;font-size:20px;color:var(--navy);}
+.search-box{flex:1;max-width:380px;position:relative;}
+.search-box input{width:100%;padding:9px 14px 9px 34px;border-radius:20px;border:1px solid var(--line);background:var(--bg);font-size:13px;outline:none;}
+.search-box .sic{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--slate);}
+.topbar-right{display:flex;align-items:center;gap:18px;margin-left:auto;}
+.icon-btn{position:relative;background:none;border:none;font-size:17px;color:var(--slate);}
+.icon-btn .dot{position:absolute;top:-2px;right:-4px;width:8px;height:8px;background:var(--red);border-radius:50%;border:1.5px solid #fff;}
+.user-chip{display:flex;align-items:center;gap:9px;padding-left:14px;border-left:1px solid var(--line);}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--navy));color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;}
+.user-chip .uname{font-size:13px;font-weight:600;line-height:1.1;}
+.user-chip .urole{font-size:11px;color:var(--slate);}
+
+.content{flex:1;overflow-y:auto;padding:24px 26px 40px;}
+.page{display:none;animation:fadeUp .35s ease;}
+.page.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+.page-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;flex-wrap:wrap;gap:12px;}
+.page-head h1{font-size:22px;margin:0 0 4px;}
+.page-head .crumb{font-size:12.5px;color:var(--slate);}
+.page-actions{display:flex;gap:10px;flex-wrap:wrap;}
+.btn{border:none;border-radius:9px;padding:9px 16px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;}
+.btn-teal{background:var(--teal);color:#fff;}
+.btn-outline{background:#fff;border:1.5px solid var(--line);color:var(--ink);}
+.btn-navy{background:var(--navy);color:#fff;}
+.btn-sm{padding:6px 11px;font-size:12px;border-radius:7px;}
+
+.grid{display:grid;gap:18px;}
+.g4{grid-template-columns:repeat(4,1fr);}
+.g3{grid-template-columns:repeat(3,1fr);}
+.g2{grid-template-columns:repeat(2,1fr);}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,1fr);}.g3{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:680px){.g4,.g3,.g2{grid-template-columns:1fr;}}
+
+.card{background:#fff;border-radius:var(--r-md);border:1px solid var(--line);box-shadow:var(--shadow);padding:20px;}
+.kpi{position:relative;overflow:hidden;}
+.kpi .klabel{font-size:12px;color:var(--slate);font-weight:600;display:flex;justify-content:space-between;align-items:center;}
+.kpi .kval{font-size:26px;font-weight:700;margin:8px 0 4px;color:var(--navy);}
+.kpi .ktrend{font-size:12px;font-weight:600;}
+.up{color:var(--green);} .down{color:var(--red);} .warn{color:var(--amber);}
+.kpi .kicon{position:absolute;right:16px;top:16px;width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;}
+
+.card h3{margin:0 0 14px;font-size:14.5px;display:flex;justify-content:space-between;align-items:center;}
+.card h3 small{font-size:11px;color:var(--slate);font-weight:500;}
+
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{text-align:left;color:var(--slate);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;
+  padding:9px 10px;border-bottom:1.5px solid var(--line);}
+td{padding:11px 10px;border-bottom:1px solid #eef1f5;}
+tr:hover td{background:#fafcfe;}
+.tag{padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;display:inline-block;}
+.tag-green{background:#e4f6ed;color:var(--green);}
+.tag-amber{background:#fdf2e0;color:#a3781f;}
+.tag-red{background:#fbe9e8;color:var(--red);}
+.tag-blue{background:#e6f1fb;color:#1a6fb5;}
+.tag-gray{background:#eef1f5;color:var(--slate);}
+
+.progress{height:7px;background:#eef1f5;border-radius:10px;overflow:hidden;}
+.progress span{display:block;height:100%;border-radius:10px;background:var(--teal);}
+
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px;}
+.toolbar input,.toolbar select{padding:9px 12px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;background:#fff;}
+.toolbar input{flex:1;min-width:180px;}
+
+.tab-row{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:18px;flex-wrap:wrap;}
+.tab-btn{padding:9px 14px;font-size:13px;font-weight:600;color:var(--slate);border:none;background:none;border-bottom:2.5px solid transparent;}
+.tab-btn.active{color:var(--teal);border-color:var(--teal);}
+
+.ai-banner{background:linear-gradient(120deg,var(--navy),#194a82);color:#fff;border-radius:var(--r-md);padding:20px 22px;
+  display:flex;gap:16px;align-items:flex-start;margin-bottom:20px;}
+.ai-banner .ai-ic{width:40px;height:40px;border-radius:10px;background:rgba(13,179,164,.25);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.ai-banner b{display:block;margin-bottom:4px;font-size:14px;}
+.ai-banner p{margin:0;font-size:13px;opacity:.85;line-height:1.5;}
+
+.timeline{position:relative;padding-left:20px;}
+.timeline::before{content:"";position:absolute;left:5px;top:4px;bottom:4px;width:2px;background:var(--line);}
+.tl-item{position:relative;padding-bottom:18px;}
+.tl-item::before{content:"";position:absolute;left:-19px;top:3px;width:11px;height:11px;border-radius:50%;background:var(--teal);border:2px solid #fff;box-shadow:0 0 0 2px var(--line);}
+.tl-item b{font-size:13px;} .tl-item div.meta{font-size:11.5px;color:var(--slate);}
+
+.heat-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;}
+.heat-cell{aspect-ratio:1;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;font-weight:700;cursor:pointer;position:relative;}
+.heat-cell:hover{outline:2px solid var(--navy);z-index:2;}
+
+.score-ring{width:70px;height:70px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#fff;flex-shrink:0;}
+
+.chip-row{display:flex;gap:8px;flex-wrap:wrap;}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:5px 12px;font-size:12px;font-weight:600;}
+
+.settings-row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #eef1f5;}
+.settings-row:last-child{border-bottom:none;}
+.settings-row .lbl b{display:block;font-size:13.5px;} .settings-row .lbl span{font-size:12px;color:var(--slate);}
+.switch{width:42px;height:24px;background:#dde3ea;border-radius:20px;position:relative;flex-shrink:0;border:none;}
+.switch::after{content:"";position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;top:3px;left:3px;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3);}
+.switch.on{background:var(--teal);}
+.switch.on::after{left:21px;}
+
+.bottom-nav{display:none;}
+.modal-overlay{position:fixed;inset:0;background:rgba(11,31,58,.5);z-index:200;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.show{display:flex;}
+.modal-box{background:#fff;border-radius:var(--r-md);width:min(480px,100%);padding:26px;box-shadow:var(--shadow-lg);}
+.modal-box h3{margin:0 0 14px;}
+.modal-box .field input,.modal-box .field select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:13px;}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--navy);color:#fff;padding:13px 18px;border-radius:10px;
+  font-size:13px;box-shadow:var(--shadow-lg);z-index:300;display:flex;align-items:center;gap:10px;transform:translateY(20px);opacity:0;transition:.25s;}
+.toast.show{transform:translateY(0);opacity:1;}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:980px){
+  .sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-100%);box-shadow:var(--shadow-lg);}
+  .sidebar.open{transform:translateX(0);}
+  .menu-toggle{display:block;}
+  .content{padding-bottom:78px;}
+  .bottom-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);
+    z-index:60;justify-content:space-around;padding:6px 0 8px;box-shadow:0 -4px 16px rgba(0,0,0,.06);}
+  .bn-item{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:var(--slate);background:none;border:none;flex:1;}
+  .bn-item.active{color:var(--teal);}
+  .bn-item .ic{font-size:17px;}
+  .search-box{display:none;}
+  .login-art{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-art">
+      <div class="brand"><span class="dot"></span>MaterialMind Pro 360</div>
+      <div class="tagline">
+        <h2>One platform for material, inventory,<br>procurement &amp; supplier operations.</h2>
+        <p>Trusted by plant operations teams to cut stockouts, reduce carrying cost, and keep procurement audit‑ready.</p>
+      </div>
+      <div class="stat-row">
+        <div><b>₹284 Cr</b>Inventory under management</div>
+        <div><b>312</b>Active suppliers</div>
+        <div><b>99.2%</b>System uptime</div>
+      </div>
+    </div>
+    <div class="login-form">
+      <h1>Welcome back</h1>
+      <p class="sub">Sign in to Orion Auto Components Ltd. workspace</p>
+      <div class="field"><label>Work Email</label><input id="loginEmail" type="email" value="priya.menon@orionauto.com"></div>
+      <div class="field"><label>Password</label><input id="loginPass" type="password" value="••••••••••"></div>
+      <div class="login-row">
+        <label><input type="checkbox" checked> Remember me</label>
+        <a href="#" onclick="return false;" style="color:var(--teal);font-weight:600;">Forgot password?</a>
+      </div>
+      <button class="btn-primary" onclick="doLogin()">Sign In to Workspace</button>
+      <div class="demo-hint">Demo build — click <b>Sign In</b> with the pre-filled credentials to enter the workspace as <b>Priya Menon, Procurement Head</b>.</div>
+      <div class="login-foot">© 2026 MaterialMind Pro 360 · SOC2 &amp; ISO 27001 compliant</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app">
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="logo"><span class="dot"></span>MaterialMind 360</div>
+    <div class="nav-scroll">
+      <div class="nav-group-label">Overview</div>
+      <div class="nav-item active" data-page="dashboard" onclick="goPage('dashboard')"><span class="ic">📊</span>Executive Dashboard</div>
+
+      <div class="nav-group-label">Materials &amp; Stock</div>
+      <div class="nav-item" data-page="material" onclick="goPage('material')"><span class="ic">🧱</span>Material Master</div>
+      <div class="nav-item" data-page="inventory" onclick="goPage('inventory')"><span class="ic">📦</span>Inventory Management <span class="badge">7</span></div>
+
+      <div class="nav-group-label">Sourcing</div>
+      <div class="nav-item" data-page="procurement" onclick="goPage('procurement')"><span class="ic">🛒</span>Procurement</div>
+      <div class="nav-item" data-page="supplier" onclick="goPage('supplier')"><span class="ic">🤝</span>Supplier Management</div>
+
+      <div class="nav-group-label">Warehouse</div>
+      <div class="nav-item" data-page="warehouse" onclick="goPage('warehouse')"><span class="ic">🏭</span>Warehouse Ops</div>
+      <div class="nav-item" data-page="digitaltwin" onclick="goPage('digitaltwin')"><span class="ic">🗺️</span>Digital Twin</div>
+
+      <div class="nav-group-label">Intelligence</div>
+      <div class="nav-item" data-page="ai" onclick="goPage('ai')"><span class="ic">🧠</span>AI Insights</div>
+      <div class="nav-item" data-page="analytics" onclick="goPage('analytics')"><span class="ic">📈</span>Analytics Center</div>
+      <div class="nav-item" data-page="reports" onclick="goPage('reports')"><span class="ic">📄</span>Reports Center</div>
+
+      <div class="nav-group-label">Administration</div>
+      <div class="nav-item" data-page="users" onclick="goPage('users')"><span class="ic">👥</span>User &amp; Roles</div>
+      <div class="nav-item" data-page="settings" onclick="goPage('settings')"><span class="ic">⚙️</span>Settings</div>
+    </div>
+    <div class="sidebar-foot">Orion Auto Components Ltd.<br>Plant: Pune-Chakan · v360.4.2</div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <button class="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+      <div class="search-box"><span class="sic">🔍</span><input placeholder="Search materials, POs, suppliers, batches…"></div>
+      <div class="topbar-right">
+        <button class="icon-btn">🔔<span class="dot"></span></button>
+        <button class="icon-btn">✉️</button>
+        <div class="user-chip">
+          <div class="avatar">PM</div>
+          <div><div class="uname">Priya Menon</div><div class="urole">Procurement Head</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content" id="contentArea">
+      <!-- ===================== DASHBOARD ===================== -->
+      <section class="page active" id="page-dashboard">
+        <div class="page-head">
+          <div><h1>Executive Dashboard</h1><div class="crumb">Plant: Pune‑Chakan · Updated 2 min ago · FY26 Q1</div></div>
+          <div class="page-actions"><button class="btn btn-outline">📤 Export Summary</button><button class="btn btn-teal">+ Quick PR</button></div>
+        </div>
+
+        <div class="ai-banner">
+          <div class="ai-ic">🧠</div>
+          <div><b>Executive AI Summary</b><p>Inventory health is stable at 87/100. Bearing-grade steel coils (MAT-10234) are trending toward stockout in 6 days at current consumption — a reorder of 18 MT has been auto-suggested. Supplier <b>Veer Forgings</b> risk score rose to Medium after 2 late deliveries this month. Procurement spend is 4.2% under budget for the quarter, leaving ₹38L of headroom for the fastener category.</p></div>
+        </div>
+
+        <div class="grid g4" style="margin-bottom:18px;">
+          <div class="card kpi"><div class="kicon" style="background:#e6f1fb;">💰</div><div class="klabel">Inventory Value</div><div class="kval">₹284.6 Cr</div><div class="ktrend up">▲ 3.1% vs last month</div></div>
+          <div class="card kpi"><div class="kicon" style="background:#e4f6ed;">🧱</div><div class="klabel">Active Material Count</div><div class="kval">12,480</div><div class="ktrend up">▲ 240 new SKUs</div></div>
+          <div class="card kpi"><div class="kicon" style="background:#fdf2e0;">🤝</div><div class="klabel">Active Suppliers</div><div class="kval">312</div><div class="ktrend warn">▲ 4 under review</div></div>
+          <div class="card kpi"><div class="kicon" style="background:#fbe9e8;">🛒</div><div class="klabel">Open Purchase Orders</div><div class="kval">186</div><div class="ktrend down">▼ 12 overdue</div></div>
+        </div>
+        <div class="grid g4" style="margin-bottom:20px;">
+          <div class="card kpi"><div class="kicon" style="background:#e6f1fb;">🏭</div><div class="klabel">Warehouse Utilization</div><div class="kval">78.4%</div><div class="progress" style="margin-top:8px;"><span style="width:78%"></span></div></div>
+          <div class="card kpi"><div class="kicon" style="background:#e4f6ed;">🎯</div><div class="klabel">Inventory Accuracy</div><div class="kval">96.8%</div><div class="progress" style="margin-top:8px;"><span style="width:96.8%;background:var(--green)"></span></div></div>
+          <div class="card kpi"><div class="kicon" style="background:#fdf2e0;">📅</div><div class="klabel">Monthly Procurement Spend</div><div class="kval">₹9.86 Cr</div><div class="ktrend up">vs ₹10.3 Cr budget</div></div>
+          <div class="card kpi"><div class="kicon" style="background:#fbe9e8;">🚨</div><div class="klabel">Critical Alerts</div><div class="kval">7</div><div class="ktrend down">3 stockout risk · 4 SLA breach</div></div>
+        </div>
+
+        <div class="grid g3" style="margin-bottom:20px;">
+          <div class="card" style="grid-column:span 2;"><h3>Inventory Value Trend (12 mo) <small>₹ Cr</small></h3><canvas id="chInvTrend" height="160"></canvas></div>
+          <div class="card"><h3>Spend by Category <small>This quarter</small></h3><canvas id="chSpendCat" height="160"></canvas></div>
+        </div>
+
+        <div class="grid g2">
+          <div class="card">
+            <h3>Critical Alerts <small>Action needed</small></h3>
+            <table><tbody>
+              <tr><td>🔴 MAT-10234 Bearing Steel Coil</td><td><span class="tag tag-red">Stockout in 6d</span></td></tr>
+              <tr><td>🟠 PO-88231 — Veer Forgings</td><td><span class="tag tag-amber">SLA breach risk</span></td></tr>
+              <tr><td>🔴 MAT-44120 Copper Wire 2mm</td><td><span class="tag tag-red">Below safety stock</span></td></tr>
+              <tr><td>🟠 Rack B-12, Plant 2</td><td><span class="tag tag-amber">Occupancy 98%</span></td></tr>
+              <tr><td>🟠 Supplier: Anand Castings</td><td><span class="tag tag-amber">Risk score rising</span></td></tr>
+            </tbody></table>
+          </div>
+          <div class="card">
+            <h3>Quick Actions</h3>
+            <div class="chip-row" style="margin-bottom:16px;">
+              <button class="btn btn-outline btn-sm" onclick="goPage('procurement')">+ New Requisition</button>
+              <button class="btn btn-outline btn-sm" onclick="goPage('material')">+ Add Material</button>
+              <button class="btn btn-outline btn-sm" onclick="goPage('warehouse')">Goods Receipt</button>
+              <button class="btn btn-outline btn-sm" onclick="goPage('supplier')">Add Supplier</button>
+              <button class="btn btn-outline btn-sm" onclick="goPage('reports')">Generate Report</button>
+            </div>
+            <h3>Recent Activity</h3>
+            <div class="timeline">
+              <div class="tl-item"><b>GRN-55231 posted</b><div class="meta">120 units of MAT-22310 received at Dock 3 · 12 min ago</div></div>
+              <div class="tl-item"><b>PO-88241 approved</b><div class="meta">₹14.2L · Veer Forgings · by Priya Menon · 40 min ago</div></div>
+              <div class="tl-item"><b>Reorder auto-triggered</b><div class="meta">MAT-10234 · Smart Reorder Engine · 1 hr ago</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== MATERIAL MASTER ===================== -->
+      <section class="page" id="page-material">
+        <div class="page-head"><div><h1>Material Master</h1><div class="crumb">12,480 active materials across 18 categories</div></div>
+          <div class="page-actions"><button class="btn btn-outline">📤 Export</button><button class="btn btn-teal" onclick="openModal('matModal')">+ Add Material</button></div>
+        </div>
+        <div class="toolbar">
+          <input placeholder="Search by material code, description, HSN…">
+          <select><option>All Categories</option><option>Raw Steel</option><option>Fasteners</option><option>Electrical</option><option>Polymers</option><option>Packaging</option></select>
+          <select><option>All Plants</option><option>Pune‑Chakan</option><option>Pune‑Plant 2</option><option>Chennai‑SIPCOT</option></select>
+          <button class="btn btn-outline btn-sm">Filters</button>
+        </div>
+        <div class="card" style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Material Code</th><th>Description</th><th>Category</th><th>UoM</th><th>Stock</th><th>Reorder Pt.</th><th>Unit Cost</th><th>Status</th><th></th></tr></thead>
+            <tbody id="materialTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===================== INVENTORY ===================== -->
+      <section class="page" id="page-inventory">
+        <div class="page-head"><div><h1>Inventory Management</h1><div class="crumb">Real-time stock visibility across 4 warehouses</div></div>
+          <div class="page-actions"><button class="btn btn-outline">Stock Movement Log</button><button class="btn btn-teal">Cycle Count</button></div>
+        </div>
+        <div class="grid g4" style="margin-bottom:18px;">
+          <div class="card kpi"><div class="klabel">Available Stock (SKUs)</div><div class="kval">10,920</div></div>
+          <div class="card kpi"><div class="klabel">Low Stock</div><div class="kval" style="color:var(--amber)">842</div></div>
+          <div class="card kpi"><div class="klabel">Out of Stock</div><div class="kval" style="color:var(--red)">218</div></div>
+          <div class="card kpi"><div class="klabel">Avg. Inventory Age</div><div class="kval">42 days</div></div>
+        </div>
+        <div class="tab-row">
+          <button class="tab-btn active" data-tab="t1" onclick="switchTab(this,'inv')">Stock Status</button>
+          <button class="tab-btn" data-tab="t2" onclick="switchTab(this,'inv')">Batch &amp; Serial Tracking</button>
+          <button class="tab-btn" data-tab="t3" onclick="switchTab(this,'inv')">ABC Analysis</button>
+          <button class="tab-btn" data-tab="t4" onclick="switchTab(this,'inv')">Inventory Aging</button>
+        </div>
+        <div class="inv-tab" data-tab="t1">
+          <div class="card" style="overflow-x:auto;">
+            <table><thead><tr><th>Material</th><th>Warehouse</th><th>On Hand</th><th>Reserved</th><th>Available</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>MAT-10234 Bearing Steel Coil</td><td>WH-Pune-A</td><td>4.2 MT</td><td>3.8 MT</td><td>0.4 MT</td><td><span class="tag tag-red">Critical</span></td></tr>
+              <tr><td>MAT-22310 Hex Bolt M10</td><td>WH-Pune-A</td><td>84,000</td><td>20,000</td><td>64,000</td><td><span class="tag tag-green">Healthy</span></td></tr>
+              <tr><td>MAT-44120 Copper Wire 2mm</td><td>WH-Chennai</td><td>1,200 m</td><td>1,100 m</td><td>100 m</td><td><span class="tag tag-red">Critical</span></td></tr>
+              <tr><td>MAT-31050 PP Granules</td><td>WH-Pune-B</td><td>18.6 MT</td><td>5 MT</td><td>13.6 MT</td><td><span class="tag tag-green">Healthy</span></td></tr>
+              <tr><td>MAT-50012 Corrugated Box L</td><td>WH-Pune-B</td><td>9,400</td><td>2,000</td><td>7,400</td><td><span class="tag tag-amber">Low</span></td></tr>
+            </tbody></table>
+          </div>
+        </div>
+        <div class="inv-tab" data-tab="t2" style="display:none;">
+          <div class="card" style="overflow-x:auto;">
+            <table><thead><tr><th>Batch / Serial</th><th>Material</th><th>Mfg Date</th><th>Expiry / Warranty</th><th>Qty</th><th>QC Status</th></tr></thead>
+            <tbody>
+              <tr><td>BATCH-2026-0431</td><td>MAT-10234 Bearing Steel</td><td>02 May 2026</td><td>—</td><td>4.2 MT</td><td><span class="tag tag-green">Passed</span></td></tr>
+              <tr><td>SN-AC-99102</td><td>MAT-67410 Servo Motor</td><td>14 Apr 2026</td><td>24 mo warranty</td><td>1</td><td><span class="tag tag-green">Passed</span></td></tr>
+              <tr><td>BATCH-2026-0388</td><td>MAT-31050 PP Granules</td><td>21 Mar 2026</td><td>—</td><td>18.6 MT</td><td><span class="tag tag-amber">Pending</span></td></tr>
+            </tbody></table>
+          </div>
+        </div>
+        <div class="inv-tab" data-tab="t3" style="display:none;">
+          <div class="grid g2">
+            <div class="card"><h3>ABC Classification <small>by annual consumption value</small></h3><canvas id="chABC" height="200"></canvas></div>
+            <div class="card"><h3>Category Breakdown</h3>
+              <table><tbody>
+                <tr><td><span class="tag tag-red">A</span> High value</td><td>620 SKUs</td><td>71% of value</td></tr>
+                <tr><td><span class="tag tag-amber">B</span> Medium value</td><td>2,140 SKUs</td><td>22% of value</td></tr>
+                <tr><td><span class="tag tag-green">C</span> Low value</td><td>9,720 SKUs</td><td>7% of value</td></tr>
+              </tbody></table>
+            </div>
+          </div>
+        </div>
+        <div class="inv-tab" data-tab="t4" style="display:none;">
+          <div class="card"><h3>Inventory Aging Distribution</h3><canvas id="chAging" height="140"></canvas></div>
+        </div>
+      </section>
+
+      <!-- ===================== PROCUREMENT ===================== -->
+      <section class="page" id="page-procurement">
+        <div class="page-head"><div><h1>Procurement</h1><div class="crumb">Requisition → Approval → PO → GRN lifecycle</div></div>
+          <div class="page-actions"><button class="btn btn-outline">Procurement Calendar</button><button class="btn btn-teal" onclick="openModal('prModal')">+ New Requisition</button></div>
+        </div>
+        <div class="grid g4" style="margin-bottom:18px;">
+          <div class="card kpi"><div class="klabel">Open Requisitions</div><div class="kval">64</div></div>
+          <div class="card kpi"><div class="klabel">Pending Approval</div><div class="kval" style="color:var(--amber)">18</div></div>
+          <div class="card kpi"><div class="klabel">Open POs</div><div class="kval">186</div></div>
+          <div class="card kpi"><div class="klabel">Quarterly Budget Used</div><div class="kval">61.4%</div></div>
+        </div>
+        <div class="tab-row">
+          <button class="tab-btn active" onclick="switchTab(this,'proc')" data-tab="p1">Purchase Requisitions</button>
+          <button class="tab-btn" onclick="switchTab(this,'proc')" data-tab="p2">Purchase Orders</button>
+          <button class="tab-btn" onclick="switchTab(this,'proc')" data-tab="p3">Vendor Quotations</button>
+          <button class="tab-btn" onclick="switchTab(this,'proc')" data-tab="p4">Approval Workflow</button>
+          <button class="tab-btn" onclick="switchTab(this,'proc')" data-tab="p5">Budget Tracking</button>
+        </div>
+        <div class="proc-tab" data-tab="p1">
+          <div class="card" style="overflow-x:auto;"><table><thead><tr><th>PR No.</th><th>Material</th><th>Qty</th><th>Requested By</th><th>Dept</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>PR-90211</td><td>MAT-10234 Bearing Steel Coil</td><td>18 MT</td><td>R. Iyer</td><td>Production</td><td><span class="tag tag-amber">Pending Approval</span></td></tr>
+            <tr><td>PR-90212</td><td>MAT-67410 Servo Motor</td><td>12 units</td><td>S. Kulkarni</td><td>Maintenance</td><td><span class="tag tag-blue">Approved</span></td></tr>
+            <tr><td>PR-90213</td><td>MAT-50012 Corrugated Box</td><td>4,000</td><td>A. Verma</td><td>Packaging</td><td><span class="tag tag-green">PO Raised</span></td></tr>
+          </tbody></table></div>
+        </div>
+        <div class="proc-tab" data-tab="p2" style="display:none;">
+          <div class="card" style="overflow-x:auto;"><table><thead><tr><th>PO No.</th><th>Supplier</th><th>Value</th><th>Delivery Due</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>PO-88231</td><td>Veer Forgings Pvt. Ltd.</td><td>₹14.2L</td><td>24 Jun 2026</td><td><span class="tag tag-red">At Risk</span></td></tr>
+            <tr><td>PO-88240</td><td>Anand Castings</td><td>₹6.8L</td><td>02 Jul 2026</td><td><span class="tag tag-blue">In Transit</span></td></tr>
+            <tr><td>PO-88251</td><td>Sundaram Polymers</td><td>₹3.1L</td><td>30 Jun 2026</td><td><span class="tag tag-green">On Track</span></td></tr>
+          </tbody></table></div>
+        </div>
+        <div class="proc-tab" data-tab="p3" style="display:none;">
+          <div class="card" style="overflow-x:auto;"><table><thead><tr><th>RFQ No.</th><th>Material</th><th>Supplier</th><th>Quote</th><th>Lead Time</th></tr></thead>
+          <tbody>
+            <tr><td>RFQ-3301</td><td>MAT-10234 Bearing Steel</td><td>Veer Forgings</td><td>₹78,200/MT</td><td>9 days</td></tr>
+            <tr><td>RFQ-3301</td><td>MAT-10234 Bearing Steel</td><td>Tata Bearings Co.</td><td>₹81,000/MT</td><td>6 days</td></tr>
+          </tbody></table></div>
+        </div>
+        <div class="proc-tab" data-tab="p4" style="display:none;">
+          <div class="card"><h3>Approval Workflow — PR-90211</h3>
+            <div class="timeline">
+              <div class="tl-item"><b>Submitted</b><div class="meta">R. Iyer, Production · 19 Jun, 09:12</div></div>
+              <div class="tl-item"><b>Dept Head Review</b><div class="meta">Approved by V. Rao · 19 Jun, 14:40</div></div>
+              <div class="tl-item"><b>Procurement Head Review</b><div class="meta" style="color:var(--amber);font-weight:600;">Pending — assigned to Priya Menon</div></div>
+              <div class="tl-item" style="opacity:.5"><b>Finance Sign-off</b><div class="meta">Required above ₹10L</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="proc-tab" data-tab="p5" style="display:none;">
+          <div class="card"><h3>Budget Tracking by Category <small>FY26 Q1</small></h3><canvas id="chBudget" height="160"></canvas></div>
+        </div>
+      </section>
+
+      <!-- ===================== SUPPLIER ===================== -->
+      <section class="page" id="page-supplier">
+        <div class="page-head"><div><h1>Supplier Management</h1><div class="crumb">312 active suppliers · 14 strategic partners</div></div>
+          <div class="page-actions"><button class="btn btn-outline">Risk Engine Report</button><button class="btn btn-teal">+ Add Supplier</button></div>
+        </div>
+        <div class="grid g3" style="margin-bottom:18px;">
+          <div class="card"><h3>Supplier Performance Overview</h3><canvas id="chSupplierPerf" height="160"></canvas></div>
+          <div class="card" style="text-align:center;">
+            <h3 style="justify-content:center;">Avg. Quality Score</h3>
+            <div class="score-ring" style="background:var(--green);margin:0 auto;">91</div>
+            <p style="font-size:12px;color:var(--slate);margin-top:10px;">Across 312 suppliers, trailing 90 days</p>
+          </div>
+          <div class="card" style="text-align:center;">
+            <h3 style="justify-content:center;">Avg. Delivery Score</h3>
+            <div class="score-ring" style="background:var(--amber);margin:0 auto;">82</div>
+            <p style="font-size:12px;color:var(--slate);margin-top:10px;">6 suppliers flagged for SLA slippage</p>
+          </div>
+        </div>
+        <div class="card" style="overflow-x:auto;">
+          <h3>Supplier Directory <small>sorted by risk score</small></h3>
+          <table><thead><tr><th>Supplier</th><th>Category</th><th>Quality</th><th>Delivery</th><th>Risk</th><th>Contract Expiry</th><th></th></tr></thead>
+          <tbody>
+            <tr><td>Veer Forgings Pvt. Ltd.</td><td>Raw Steel</td><td>88</td><td>71</td><td><span class="tag tag-amber">Medium</span></td><td>Mar 2027</td><td><button class="btn btn-sm btn-outline">View</button></td></tr>
+            <tr><td>Anand Castings</td><td>Castings</td><td>76</td><td>68</td><td><span class="tag tag-red">High</span></td><td>Dec 2026</td><td><button class="btn btn-sm btn-outline">View</button></td></tr>
+            <tr><td>Sundaram Polymers</td><td>Polymers</td><td>94</td><td>92</td><td><span class="tag tag-green">Low</span></td><td>Jul 2028</td><td><button class="btn btn-sm btn-outline">View</button></td></tr>
+            <tr><td>Tata Bearings Co.</td><td>Raw Steel</td><td>97</td><td>95</td><td><span class="tag tag-green">Low</span></td><td>Jan 2029</td><td><button class="btn btn-sm btn-outline">View</button></td></tr>
+            <tr><td>Krishna Fasteners</td><td>Fasteners</td><td>90</td><td>89</td><td><span class="tag tag-green">Low</span></td><td>Sep 2027</td><td><button class="btn btn-sm btn-outline">View</button></td></tr>
+          </tbody></table>
+        </div>
+      </section>
+
+      <!-- ===================== WAREHOUSE ===================== -->
+      <section class="page" id="page-warehouse">
+        <div class="page-head"><div><h1>Warehouse Operations</h1><div class="crumb">4 warehouses · 18 docks · 312 racks</div></div>
+          <div class="page-actions"><button class="btn btn-outline">Transfer Order</button><button class="btn btn-teal">Goods Receipt</button></div>
+        </div>
+        <div class="grid g4" style="margin-bottom:18px;">
+          <div class="card kpi"><div class="klabel">Dock Throughput Today</div><div class="kval">142 mvmts</div></div>
+          <div class="card kpi"><div class="klabel">Pending Goods Receipt</div><div class="kval">26</div></div>
+          <div class="card kpi"><div class="klabel">Pending Goods Issue</div><div class="kval">19</div></div>
+          <div class="card kpi"><div class="klabel">Open Transfer Orders</div><div class="kval">11</div></div>
+        </div>
+        <div class="grid g2">
+          <div class="card" style="overflow-x:auto;">
+            <h3>Rack &amp; Bin Status — WH‑Pune‑A</h3>
+            <table><thead><tr><th>Rack</th><th>Bins</th><th>Occupancy</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>A-01</td><td>40</td><td>62%</td><td><span class="tag tag-green">Normal</span></td></tr>
+              <tr><td>A-04</td><td>40</td><td>91%</td><td><span class="tag tag-amber">Near Full</span></td></tr>
+              <tr><td>B-12</td><td>40</td><td>98%</td><td><span class="tag tag-red">Critical</span></td></tr>
+              <tr><td>C-07</td><td>40</td><td>34%</td><td><span class="tag tag-green">Normal</span></td></tr>
+            </tbody></table>
+          </div>
+          <div class="card"><h3>Goods Movement Log</h3>
+            <div class="timeline">
+              <div class="tl-item"><b>GRN-55231</b><div class="meta">120 units MAT-22310 → Dock 3 → Rack A-04 · 12 min ago</div></div>
+              <div class="tl-item"><b>Transfer TO-9012</b><div class="meta">2.1 MT MAT-10234 · WH-Pune-A → WH-Pune-B · 1 hr ago</div></div>
+              <div class="tl-item"><b>Goods Issue GI-7741</b><div class="meta">6,200 units MAT-50012 → Production Line 2 · 2 hr ago</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== DIGITAL TWIN ===================== -->
+      <section class="page" id="page-digitaltwin">
+        <div class="page-head"><div><h1>Digital Twin Warehouse</h1><div class="crumb">Live visual layout · WH‑Pune‑A · 100 bins, simulated occupancy heatmap</div></div>
+          <div class="page-actions"><button class="btn btn-outline" onclick="simulateTwin()">🔄 Refresh Live Feed</button></div>
+        </div>
+        <div class="grid g3">
+          <div class="card" style="grid-column:span 2;">
+            <h3>Rack Occupancy Heatmap <small>Green = available · Red = critical</small></h3>
+            <div class="heat-grid" id="heatGrid"></div>
+          </div>
+          <div class="card">
+            <h3>Live Tracking Feed</h3>
+            <div class="timeline" id="twinFeed">
+              <div class="tl-item"><b>Forklift FK-03</b><div class="meta">Moving pallet PLT-2291 to Bin A-04-12</div></div>
+              <div class="tl-item"><b>AGV-01</b><div class="meta">Returning to charging dock</div></div>
+              <div class="tl-item"><b>Forklift FK-07</b><div class="meta">Picking MAT-50012 from B-12</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== AI INSIGHTS ===================== -->
+      <section class="page" id="page-ai">
+        <div class="page-head"><div><h1>AI Insights</h1><div class="crumb">Demand forecasting · reorder intelligence · risk prediction</div></div></div>
+        <div class="grid g2" style="margin-bottom:18px;">
+          <div class="card"><h3>Demand Forecast — MAT-10234 Bearing Steel Coil <small>next 8 weeks</small></h3><canvas id="chForecast" height="180"></canvas></div>
+          <div class="card"><h3>Cost Optimization Opportunities</h3>
+            <table><tbody>
+              <tr><td>Consolidate fastener orders across plants</td><td><span class="tag tag-green">Save ₹6.2L/qtr</span></td></tr>
+              <tr><td>Switch MAT-31050 to alt. supplier (Sundaram)</td><td><span class="tag tag-green">Save ₹2.1L/qtr</span></td></tr>
+              <tr><td>Renegotiate Veer Forgings freight terms</td><td><span class="tag tag-green">Save ₹0.9L/qtr</span></td></tr>
+            </tbody></table>
+          </div>
+        </div>
+        <div class="grid g3">
+          <div class="card"><h3>Smart Reorder Suggestions</h3>
+            <div class="chip-row" style="flex-direction:column;align-items:stretch;gap:10px;">
+              <div class="settings-row"><div class="lbl"><b>MAT-10234</b><span>Reorder 18 MT now</span></div><button class="btn btn-sm btn-teal">Approve</button></div>
+              <div class="settings-row"><div class="lbl"><b>MAT-44120</b><span>Reorder 800m</span></div><button class="btn btn-sm btn-teal">Approve</button></div>
+            </div>
+          </div>
+          <div class="card"><h3>Supplier Risk Prediction</h3>
+            <div class="settings-row"><div class="lbl"><b>Anand Castings</b><span>Risk trending up 14% MoM</span></div><span class="tag tag-red">High</span></div>
+            <div class="settings-row"><div class="lbl"><b>Veer Forgings</b><span>2 late deliveries this month</span></div><span class="tag tag-amber">Medium</span></div>
+          </div>
+          <div class="card"><h3>Predictive Stock-Out Alerts</h3>
+            <div class="settings-row"><div class="lbl"><b>MAT-10234</b><span>Stockout in 6 days</span></div><span class="tag tag-red">Urgent</span></div>
+            <div class="settings-row"><div class="lbl"><b>MAT-44120</b><span>Stockout in 9 days</span></div><span class="tag tag-amber">Watch</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== ANALYTICS ===================== -->
+      <section class="page" id="page-analytics">
+        <div class="page-head"><div><h1>Analytics Center</h1><div class="crumb">Cross-functional performance analytics</div></div></div>
+        <div class="grid g2" style="margin-bottom:18px;">
+          <div class="card"><h3>Procurement Spend Trend</h3><canvas id="chAnaProc" height="170"></canvas></div>
+          <div class="card"><h3>Inventory Turnover by Category</h3><canvas id="chAnaInv" height="170"></canvas></div>
+        </div>
+        <div class="grid g2">
+          <div class="card"><h3>Supplier Score Distribution</h3><canvas id="chAnaSup" height="170"></canvas></div>
+          <div class="card"><h3>Warehouse Utilization by Site</h3><canvas id="chAnaWh" height="170"></canvas></div>
+        </div>
+      </section>
+
+      <!-- ===================== REPORTS ===================== -->
+      <section class="page" id="page-reports">
+        <div class="page-head"><div><h1>Reports Center</h1><div class="crumb">Schedule, generate and export operational reports</div></div></div>
+        <div class="card" style="overflow-x:auto;">
+          <table><thead><tr><th>Report</th><th>Module</th><th>Last Generated</th><th>Frequency</th><th>Export</th></tr></thead>
+          <tbody>
+            <tr><td>Inventory Valuation Report</td><td>Inventory</td><td>20 Jun 2026</td><td>Daily</td><td><button class="btn btn-sm btn-outline">PDF</button> <button class="btn btn-sm btn-outline">Excel</button></td></tr>
+            <tr><td>Procurement Spend Report</td><td>Procurement</td><td>19 Jun 2026</td><td>Weekly</td><td><button class="btn btn-sm btn-outline">PDF</button> <button class="btn btn-sm btn-outline">Excel</button></td></tr>
+            <tr><td>Supplier Scorecard</td><td>Supplier</td><td>15 Jun 2026</td><td>Monthly</td><td><button class="btn btn-sm btn-outline">PDF</button> <button class="btn btn-sm btn-outline">Excel</button></td></tr>
+            <tr><td>Cost Savings Report</td><td>AI Insights</td><td>18 Jun 2026</td><td>Monthly</td><td><button class="btn btn-sm btn-outline">PDF</button> <button class="btn btn-sm btn-outline">Excel</button></td></tr>
+          </tbody></table>
+        </div>
+      </section>
+
+      <!-- ===================== USERS ===================== -->
+      <section class="page" id="page-users">
+        <div class="page-head"><div><h1>User &amp; Role Management</h1><div class="crumb">RBAC · 48 active users · 6 role templates</div></div>
+          <div class="page-actions"><button class="btn btn-teal">+ Invite User</button></div>
+        </div>
+        <div class="card" style="overflow-x:auto;">
+          <table><thead><tr><th>User</th><th>Role</th><th>Department</th><th>Last Active</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Priya Menon</td><td>Procurement Head</td><td>Procurement</td><td>Now</td><td><span class="tag tag-green">Active</span></td></tr>
+            <tr><td>Rohan Iyer</td><td>Inventory Manager</td><td>Production</td><td>2 hr ago</td><td><span class="tag tag-green">Active</span></td></tr>
+            <tr><td>Sneha Kulkarni</td><td>Warehouse Supervisor</td><td>Logistics</td><td>1 day ago</td><td><span class="tag tag-green">Active</span></td></tr>
+            <tr><td>Arjun Verma</td><td>Auditor</td><td>Finance</td><td>4 days ago</td><td><span class="tag tag-gray">Inactive</span></td></tr>
+          </tbody></table>
+        </div>
+        <div class="card" style="margin-top:18px;">
+          <h3>Audit Log <small>last 5 events</small></h3>
+          <div class="timeline">
+            <div class="tl-item"><b>PO-88241 approved</b><div class="meta">Priya Menon · 40 min ago</div></div>
+            <div class="tl-item"><b>Material MAT-77810 edited</b><div class="meta">Rohan Iyer · 2 hr ago</div></div>
+            <div class="tl-item"><b>Supplier risk score override</b><div class="meta">System (AI Engine) · 3 hr ago</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== SETTINGS ===================== -->
+      <section class="page" id="page-settings">
+        <div class="page-head"><div><h1>Settings</h1><div class="crumb">Workspace, profile, and notification preferences</div></div></div>
+        <div class="grid g2">
+          <div class="card">
+            <h3>User Profile</h3>
+            <div class="field"><label>Full Name</label><input value="Priya Menon"></div>
+            <div class="field"><label>Email</label><input value="priya.menon@orionauto.com"></div>
+            <div class="field"><label>Role</label><input value="Procurement Head" disabled></div>
+            <button class="btn btn-teal">Save Changes</button>
+          </div>
+          <div class="card">
+            <h3>Notification Preferences</h3>
+            <div class="settings-row"><div class="lbl"><b>Stockout alerts</b><span>Email + in-app</span></div><button class="switch on" onclick="this.classList.toggle('on')"></button></div>
+            <div class="settings-row"><div class="lbl"><b>PO approval requests</b><span>Email + in-app</span></div><button class="switch on" onclick="this.classList.toggle('on')"></button></div>
+            <div class="settings-row"><div class="lbl"><b>Supplier risk changes</b><span>In-app only</span></div><button class="switch" onclick="this.classList.toggle('on')"></button></div>
+            <div class="settings-row"><div class="lbl"><b>Weekly summary digest</b><span>Email · every Monday</span></div><button class="switch on" onclick="this.classList.toggle('on')"></button></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:18px;">
+          <h3>Sustainability &amp; Compliance</h3>
+          <div class="grid g3">
+            <div><div class="klabel">Carbon Footprint (Logistics)</div><div class="kval" style="font-size:20px;">412 tCO₂e <span style="font-size:11px;color:var(--green);font-weight:600;">▼ 6%</span></div></div>
+            <div><div class="klabel">Compliance Score</div><div class="kval" style="font-size:20px;">94/100</div></div>
+            <div><div class="klabel">Open Audit Items</div><div class="kval" style="font-size:20px;">3</div></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- Mobile bottom nav -->
+<div class="bottom-nav">
+  <button class="bn-item active" data-page="dashboard" onclick="goPage('dashboard')"><span class="ic">📊</span>Home</button>
+  <button class="bn-item" data-page="inventory" onclick="goPage('inventory')"><span class="ic">📦</span>Inventory</button>
+  <button class="bn-item" data-page="procurement" onclick="goPage('procurement')"><span class="ic">🛒</span>Procure</button>
+  <button class="bn-item" data-page="warehouse" onclick="goPage('warehouse')"><span class="ic">🏭</span>Warehouse</button>
+  <button class="bn-item" data-page="ai" onclick="goPage('ai')"><span class="ic">🧠</span>AI</button>
+</div>
+</div>
+
+<!-- Modals -->
+<div class="modal-overlay" id="matModal"><div class="modal-box">
+  <h3>Add Material</h3>
+  <div class="field"><label>Material Code</label><input placeholder="MAT-XXXXX"></div>
+  <div class="field"><label>Description</label><input placeholder="e.g. Hex Bolt M10"></div>
+  <div class="field"><label>Category</label><select><option>Raw Steel</option><option>Fasteners</option><option>Electrical</option><option>Polymers</option><option>Packaging</option></select></div>
+  <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('matModal')">Cancel</button><button class="btn btn-teal" onclick="closeModal('matModal');toast('Material added');">Save Material</button></div>
+</div></div>
+
+<div class="modal-overlay" id="prModal"><div class="modal-box">
+  <h3>New Purchase Requisition</h3>
+  <div class="field"><label>Material</label><input placeholder="Search material…"></div>
+  <div class="field"><label>Quantity</label><input placeholder="e.g. 18 MT"></div>
+  <div class="field"><label>Required By</label><input type="date"></div>
+  <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('prModal')">Cancel</button><button class="btn btn-teal" onclick="closeModal('prModal');toast('Requisition submitted for approval');">Submit Requisition</button></div>
+</div></div>
+
+<div class="toast" id="toastEl"></div>
+
+<script>
+function doLogin(){
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('app').style.display='block';
+  setTimeout(initCharts,80);
+}
+
+function goPage(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active', el.dataset.page===p));
+  document.querySelectorAll('.bn-item').forEach(el=>el.classList.toggle('active', el.dataset.page===p));
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('contentArea').scrollTop=0;
+}
+
+function switchTab(btn, group){
+  const row = btn.parentElement;
+  row.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const tab = btn.dataset.tab;
+  document.querySelectorAll('.'+group+'-tab').forEach(el=>{
+    el.style.display = el.dataset.tab===tab ? 'block':'none';
+  });
+}
+
+function openModal(id){document.getElementById(id).classList.add('show');}
+function closeModal(id){document.getElementById(id).classList.remove('show');}
+function toast(msg){
+  const t=document.getElementById('toastEl');
+  t.textContent='✅ '+msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+// Material Master table data
+const materials=[
+ ["MAT-10234","Bearing Steel Coil 8mm","Raw Steel","MT","4.2","6.0","₹78,200","Critical"],
+ ["MAT-22310","Hex Bolt M10 Grade 8.8","Fasteners","Pcs","64,000","20,000","₹4.20","Healthy"],
+ ["MAT-44120","Copper Wire 2mm","Electrical","m","100","500","₹312","Critical"],
+ ["MAT-31050","PP Granules Natural","Polymers","MT","13.6","5.0","₹92,500","Healthy"],
+ ["MAT-50012","Corrugated Box - Large","Packaging","Pcs","7,400","3,000","₹38","Low"],
+ ["MAT-67410","Servo Motor 1.5kW","Electrical","Pcs","22","10","₹14,800","Healthy"],
+ ["MAT-77810","Aluminium Sheet 2mm","Raw Steel","Sheet","340","150","₹2,150","Healthy"],
+];
+const statusTag={Critical:"tag-red",Healthy:"tag-green",Low:"tag-amber"};
+document.getElementById('materialTbody').innerHTML = materials.map(m=>`
+  <tr><td>${m[0]}</td><td>${m[1]}</td><td>${m[2]}</td><td>${m[3]}</td><td>${m[4]}</td><td>${m[5]}</td><td>${m[6]}</td>
+  <td><span class="tag ${statusTag[m[7]]}">${m[7]}</span></td>
+  <td><button class="btn btn-sm btn-outline" onclick="toast('Opening material profile ${m[0]}')">View</button></td></tr>
+`).join('');
+
+// Digital Twin heatmap
+function buildHeat(){
+  const grid=document.getElementById('heatGrid');
+  if(!grid) return;
+  grid.innerHTML='';
+  for(let i=0;i<100;i++){
+    const occ=Math.floor(Math.random()*100);
+    const color = occ>90?'#d3504a':occ>70?'#e2a83a':'#2fa66a';
+    const cell=document.createElement('div');
+    cell.className='heat-cell';
+    cell.style.background=color;
+    cell.textContent='B'+(i+1);
+    cell.title='Bin '+(i+1)+' — '+occ+'% occupied';
+    grid.appendChild(cell);
+  }
+}
+function simulateTwin(){
+  buildHeat();
+  toast('Digital twin feed refreshed');
+}
+
+let chartsInit=false;
+function initCharts(){
+  if(chartsInit) return; chartsInit=true;
+  buildHeat();
+  const navy='#0b1f3a', teal='#0d9c8f', amber='#e2a83a', red='#d3504a', green='#2fa66a', slate='#5b6b82';
+  const grid={grid:{color:'#eef1f5'},ticks:{color:slate,font:{size:11}}};
+
+  new Chart(document.getElementById('chInvTrend'),{type:'line',data:{
+    labels:['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun'],
+    datasets:[{label:'Inventory Value (₹Cr)',data:[240,248,252,258,261,265,270,272,276,279,281,284.6],
+      borderColor:teal,backgroundColor:'rgba(13,156,143,.12)',fill:true,tension:.35,pointRadius:0}]},
+    options:{plugins:{legend:{display:false}},scales:{x:grid,y:grid}}});
+
+  new Chart(document.getElementById('chSpendCat'),{type:'doughnut',data:{
+    labels:['Raw Steel','Fasteners','Electrical','Polymers','Packaging'],
+    datasets:[{data:[38,18,22,14,8],backgroundColor:[navy,teal,amber,'#2c6fa3',green]}]},
+    options:{plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:11}}}}}});
+
+  const abc=document.getElementById('chABC');
+  if(abc) new Chart(abc,{type:'bar',data:{labels:['A','B','C'],datasets:[{label:'% of value',data:[71,22,7],backgroundColor:[red,amber,green]}]},
+    options:{plugins:{legend:{display:false}},scales:{x:grid,y:grid}}});
+
+  const aging=document.getElementById('chAging');
+  if(aging) new Chart(aging,{type:'bar',data:{labels:['0-30d','31-60d','61-90d','91-180d','180d+'],
+    datasets:[{label:'SKUs',data:[5200,3100,1900,1480,800],backgroundColor:teal}]},
+    options:{plugins:{legend:{display:false}},scales:{x:grid,y:grid}}});
+
+  const budget=document.getElementById('chBudget');
+  if(budget) new Chart(budget,{type:'bar',data:{labels:['Raw Steel','Fasteners','Electrical','Polymers','Packaging'],
+    datasets:[{label:'Budget',data:[400,180,220,140,80],backgroundColor:'#dde6f0'},
+              {label:'Actual',data:[372,165,201,118,76],backgroundColor:teal}]},
+    options:{scales:{x:grid,y:grid}}});
+
+  const sp=document.getElementById('chSupplierPerf');
+  if(sp) new Chart(sp,{type:'radar',data:{labels:['Quality','Delivery','Cost','Responsiveness','Compliance'],
+    datasets:[{label:'Avg Score',data:[91,82,78,86,93],borderColor:teal,backgroundColor:'rgba(13,156,143,.18)'}]},
+    options:{plugins:{legend:{display:false}},scales:{r:{grid:{color:'#eef1f5'},ticks:{display:false}}}}});
+
+  const fc=document.getElementById('chForecast');
+  if(fc) new Chart(fc,{type:'line',data:{labels:['W1','W2','W3','W4','W5','W6','W7','W8'],
+    datasets:[
+      {label:'Forecasted Demand (MT)',data:[5.2,5.6,5.1,6.0,6.4,6.2,6.8,7.1],borderColor:navy,tension:.3,pointRadius:2},
+      {label:'Available Stock (MT)',data:[4.2,3.0,1.9,0.8,0,0,0,0],borderColor:red,borderDash:[5,4],tension:.3,pointRadius:2}
+    ]},options:{scales:{x:grid,y:grid}}});
+
+  const ap=document.getElementById('chAnaProc');
+  if(ap) new Chart(ap,{type:'line',data:{labels:['Jan','Feb','Mar','Apr','May','Jun'],
+    datasets:[{label:'Spend (₹Cr)',data:[8.1,8.6,9.0,9.4,9.7,9.86],borderColor:teal,backgroundColor:'rgba(13,156,143,.1)',fill:true,tension:.3}]},
+    options:{plugins:{legend:{display:false}},scales:{x:grid,y:grid}}});
+
+  const ai2=document.getElementById('chAnaInv');
+  if(ai2) new Chart(ai2,{type:'bar',data:{labels:['Raw Steel','Fasteners','Electrical','Polymers','Packaging'],
+    datasets:[{label:'Turnover Ratio',data:[6.2,9.4,4.8,5.5,11.2],backgroundColor:navy}]},
+    options:{plugins:{legend:{display:false}},scales:{x:grid,y:grid}}});
+
+  const as=document.getElementById('chAnaSup');
+  if(as) new Chart(as,{type:'pie',data:{labels:['Low Risk','Medium Risk','High Risk'],
+    datasets:[{data:[268,38,6],backgroundColor:[green,amber,red]}]},options:{}});
+
+  const aw=document.getElementById('chAnaWh');
+  if(aw) new Chart(aw,{type:'bar',data:{labels:['Pune-A','Pune-B','Plant 2','Chennai'],
+    datasets:[{label:'Utilization %',data:[78,64,91,55],backgroundColor:[teal,teal,red,teal]}]},
+    options:{plugins:{legend:{display:false}},scales:{x:grid,y:{...grid,max:100}}}});
+}
+</script>
+</body>
+</html>
